@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="820" viewBox="0 0 1400 820">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#1f2937"/>
+    </marker>
+    <style>
+      text { font-family: "Microsoft YaHei", "SimHei", Arial, sans-serif; fill: #111827; }
+      .title { font-size: 30px; font-weight: 700; }
+      .sub { font-size: 16px; fill: #4b5563; }
+      .stage-title { font-size: 22px; font-weight: 700; }
+      .body { font-size: 15px; }
+      .note { font-size: 14px; fill: #374151; }
+      .box { fill: #f8fafc; stroke: #334155; stroke-width: 2; rx: 8; }
+      .if { fill: #e0f2fe; }
+      .id { fill: #dcfce7; }
+      .ex { fill: #fef3c7; }
+      .mem1 { fill: #fee2e2; }
+      .mem2 { fill: #ede9fe; }
+      .wb { fill: #e5e7eb; }
+      .side { fill: #f9fafb; stroke: #64748b; stroke-width: 1.5; rx: 8; }
+      .pipe { stroke: #1f2937; stroke-width: 2.2; marker-end: url(#arrow); fill: none; }
+      .ctrl { stroke: #b91c1c; stroke-width: 2.2; marker-end: url(#arrow); fill: none; stroke-dasharray: 8 5; }
+      .memline { stroke: #4338ca; stroke-width: 2.2; marker-end: url(#arrow); fill: none; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1400" height="820" fill="#ffffff"/>
+  <text x="54" y="58" class="title">MiniRV 150MHz 提频版 CPU 架构图</text>
+  <text x="54" y="88" class="sub">当前实现为六级流水：IF、ID、EX、MEM1、MEM2、WB。无 Cache，FAST_TIMING_MODE 下 IF 只顺序取 pc+4。</text>
+
+  <rect x="55" y="130" width="185" height="260" class="box if"/>
+  <text x="86" y="168" class="stage-title">IF 取指</text>
+  <text x="82" y="210" class="body">pc_reg</text>
+  <text x="82" y="238" class="body">pc + 4</text>
+  <text x="82" y="266" class="body">irom_addr 输出</text>
+  <text x="82" y="294" class="body">预测固定不跳转</text>
+  <text x="82" y="322" class="body">if_next_pc = pc + 4</text>
+
+  <rect x="275" y="130" width="185" height="260" class="box id"/>
+  <text x="312" y="168" class="stage-title">ID 译码</text>
+  <text x="302" y="210" class="body">RV32I 指令译码</text>
+  <text x="302" y="238" class="body">寄存器堆读</text>
+  <text x="302" y="266" class="body">立即数生成</text>
+  <text x="302" y="294" class="body">Branch/JAL/JALR 判定</text>
+  <text x="302" y="322" class="body">PC 重定向目标计算</text>
+
+  <rect x="495" y="130" width="185" height="260" class="box ex"/>
+  <text x="533" y="168" class="stage-title">EX 执行</text>
+  <text x="522" y="210" class="body">前递选择已在 ID 预计算</text>
+  <text x="522" y="238" class="body">ALU 运算</text>
+  <text x="522" y="266" class="body">load/store 地址计算</text>
+  <text x="522" y="294" class="body">JAL/JALR 写回 PC+4</text>
+  <text x="522" y="322" class="body">EX 不再驱动 PC flush</text>
+
+  <rect x="715" y="130" width="185" height="260" class="box mem1"/>
+  <text x="746" y="168" class="stage-title">MEM1 请求</text>
+  <text x="742" y="210" class="body">perip_addr</text>
+  <text x="742" y="238" class="body">perip_wen</text>
+  <text x="742" y="266" class="body">perip_mask</text>
+  <text x="742" y="294" class="body">perip_wdata</text>
+  <text x="742" y="322" class="body">store 数据短前递</text>
+
+  <rect x="935" y="130" width="185" height="260" class="box mem2"/>
+  <text x="966" y="168" class="stage-title">MEM2 返回</text>
+  <text x="962" y="210" class="body">perip_rdata 接收</text>
+  <text x="962" y="238" class="body">lb/lh/lw 扩展</text>
+  <text x="962" y="266" class="body">load 进入 WB 前不喂 EX</text>
+  <text x="962" y="294" class="body">非 load 结果可短前递</text>
+  <text x="962" y="322" class="body">打断 BRAM 到 ALU 路径</text>
+
+  <rect x="1155" y="130" width="185" height="260" class="box wb"/>
+  <text x="1193" y="168" class="stage-title">WB 写回</text>
+  <text x="1182" y="210" class="body">ALU / MEM / PC+4 / IMM</text>
+  <text x="1182" y="238" class="body">x0 写入屏蔽</text>
+  <text x="1182" y="266" class="body">debug_wb 输出</text>
+  <text x="1182" y="294" class="body">性能计数器保留在 core</text>
+
+  <path d="M240 260 H275" class="pipe"/>
+  <path d="M460 260 H495" class="pipe"/>
+  <path d="M680 260 H715" class="pipe"/>
+  <path d="M900 260 H935" class="pipe"/>
+  <path d="M1120 260 H1155" class="pipe"/>
+
+  <path d="M370 390 C370 470 135 470 135 390" class="ctrl"/>
+  <text x="86" y="492" class="note">ID 阶段解析控制流，优先级：reset、ID 重定向、正常 pc+4</text>
+
+  <rect x="235" y="535" width="255" height="190" class="side"/>
+  <text x="270" y="570" class="stage-title">相关冒险处理</text>
+  <text x="265" y="610" class="body">ID/EX load 命中：stall</text>
+  <text x="265" y="638" class="body">EX/MEM1 load 命中：stall</text>
+  <text x="265" y="666" class="body">MEM2 load 命中：继续 stall</text>
+  <text x="265" y="694" class="body">load 结果到 WB 后再前递</text>
+
+  <rect x="575" y="535" width="280" height="190" class="side"/>
+  <text x="622" y="570" class="stage-title">perip_bridge</text>
+  <text x="610" y="610" class="body">地址译码打一拍</text>
+  <text x="610" y="638" class="body">降低 perip_addr 高扇出</text>
+  <text x="610" y="666" class="body">MMIO 与 DRAM 返回对齐</text>
+  <text x="610" y="694" class="body">保持比赛接口不变</text>
+
+  <rect x="940" y="535" width="280" height="190" class="side"/>
+  <text x="995" y="570" class="stage-title">dram_driver</text>
+  <text x="975" y="610" class="body">64K x 32 同步块 RAM</text>
+  <text x="975" y="638" class="body">0 个 LUTRAM</text>
+  <text x="975" y="666" class="body">sb/sh/sw 字节写使能</text>
+  <text x="975" y="694" class="body">MEM2 统一返回读数据</text>
+
+  <path d="M807 390 V495 H1080 V535" class="memline"/>
+  <path d="M1028 390 V495 H1080" class="memline"/>
+  <text x="780" y="518" class="note">数据访存被拆为请求和返回两拍，核心关键路径从 BRAM 输出转移到流水控制使能路径。</text>
+
+  <text x="54" y="780" class="sub">150MHz route 结果：WNS +0.249ns，TNS 0，估算 Fmax 约 155.8MHz。当前瓶颈为 WB/寄存器堆旁路到 IF/ID 使能的控制路径。</text>
+</svg>

@@ -1,0 +1,33 @@
+# Vivado generated state
+.Xil/
+*.cache/
+*.gen/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+
+# Vivado logs and temporary files
+*.jou
+*.log
+*.str
+*.backup.*
+*.vdi
+*.pb
+*.rpx
+*.wdb
+*.dmp
+hs_err_*
+
+# Checkpoints and intermediate implementation products
+*.dcp
+*.ltx
+*.mcs
+*.prm
+*.xsa
+
+# OS/editor noise
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
