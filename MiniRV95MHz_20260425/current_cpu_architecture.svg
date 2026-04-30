@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1200" viewBox="0 0 1900 1200">
+  <defs>
+    <style>
+      .title { font-family: "Microsoft YaHei", "SimHei", Arial, sans-serif; font-size: 34px; font-weight: 700; fill: #162033; }
+      .subtitle { font-family: "Microsoft YaHei", "SimHei", Arial, sans-serif; font-size: 18px; fill: #536174; }
+      .stage-title { font-family: "Microsoft YaHei", "SimHei", Arial, sans-serif; font-size: 24px; font-weight: 700; fill: #10233f; }
+      .block-title { font-family: "Microsoft YaHei", "SimHei", Arial, sans-serif; font-size: 19px; font-weight: 700; fill: #172033; }
+      .small { font-family: "Microsoft YaHei", "SimHei", Arial, sans-serif; font-size: 15px; fill: #27364a; }
+      .tiny { font-family: "Microsoft YaHei", "SimHei", Arial, sans-serif; font-size: 13px; fill: #3f4d5f; }
+      .reg-text { font-family: "Microsoft YaHei", "SimHei", Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #27364a; writing-mode: tb; glyph-orientation-vertical: 0; }
+      .domain { fill: #f6f9ff; stroke: #86a5d8; stroke-width: 2.5; }
+      .stage { fill: #eaf2ff; stroke: #2f6fb8; stroke-width: 2.2; }
+      .stage-inner { fill: #ffffff; stroke: #9bb9de; stroke-width: 1.4; }
+      .pipeline-reg { fill: #eef0f4; stroke: #6b7482; stroke-width: 2; }
+      .control { fill: #ebfff3; stroke: #2e9b57; stroke-width: 2; }
+      .hazard { fill: #fff5e7; stroke: #d88a1d; stroke-width: 2; }
+      .memory { fill: #fff2df; stroke: #c17822; stroke-width: 2.2; }
+      .wb { fill: #f3edff; stroke: #7451b8; stroke-width: 2.2; }
+      .clock { fill: #f2fbff; stroke: #3396b8; stroke-width: 2; }
+      .note { fill: #fffdf5; stroke: #d1bd65; stroke-width: 1.8; }
+      .arrow { stroke: #20324b; stroke-width: 2.4; fill: none; marker-end: url(#arrow); }
+      .arrow-thin { stroke: #20324b; stroke-width: 1.7; fill: none; marker-end: url(#arrow); }
+      .arrow-blue { stroke: #2f6fb8; stroke-width: 2.4; fill: none; marker-end: url(#arrow-blue); }
+      .arrow-green { stroke: #2e9b57; stroke-width: 2.4; fill: none; marker-end: url(#arrow-green); }
+      .arrow-orange { stroke: #d88a1d; stroke-width: 2.4; fill: none; marker-end: url(#arrow-orange); }
+      .arrow-purple { stroke: #7451b8; stroke-width: 2.4; fill: none; marker-end: url(#arrow-purple); }
+      .arrow-red-dash { stroke: #c83f31; stroke-width: 2.5; fill: none; stroke-dasharray: 8 6; marker-end: url(#arrow-red); }
+      .arrow-orange-dash { stroke: #d88a1d; stroke-width: 2.4; fill: none; stroke-dasharray: 8 6; marker-end: url(#arrow-orange); }
+      .arrow-green-dash { stroke: #2e9b57; stroke-width: 2.2; fill: none; stroke-dasharray: 7 5; marker-end: url(#arrow-green); }
+    </style>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#20324b"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#2f6fb8"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#2e9b57"/>
+    </marker>
+    <marker id="arrow-orange" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#d88a1d"/>
+    </marker>
+    <marker id="arrow-purple" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#7451b8"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#c83f31"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1900" height="1200" fill="#ffffff"/>
+  <text x="950" y="48" text-anchor="middle" class="title">MiniRV 当前五级流水线 CPU 架构图</text>
+  <text x="950" y="78" text-anchor="middle" class="subtitle">对应当前工程 myCPU.sv / student_top.sv / perip_bridge.sv：IF、ID、EX、MEM、WB 五级流水线，CPU 80MHz，UART/计时域 50MHz</text>
+
+  <rect x="35" y="100" width="1830" height="660" rx="22" class="domain"/>
+  <text x="60" y="132" class="block-title">CPU 时钟域：w_cpu_clk = 80MHz</text>
+  <text x="60" y="156" class="tiny">myCPU 内部流水线寄存器均由 cpu_clk 驱动，复位为 w_clk_rst</text>
+
+  <rect x="1500" y="118" width="330" height="84" rx="14" class="clock"/>
+  <text x="1518" y="146" class="block-title">时钟/复位</text>
+  <text x="1518" y="171" class="small">200MHz 差分输入 -> PLL</text>
+  <text x="1518" y="194" class="small">clk_out1 50MHz，clk_out2 80MHz</text>
+
+  <rect x="70" y="215" width="245" height="350" rx="16" class="stage"/>
+  <text x="192" y="249" text-anchor="middle" class="stage-title">IF</text>
+  <rect x="95" y="275" width="195" height="70" rx="10" class="stage-inner"/>
+  <text x="112" y="302" class="block-title">PC 寄存器</text>
+  <text x="112" y="326" class="small">pc_reg / irom_addr</text>
+  <rect x="95" y="365" width="195" height="65" rx="10" class="stage-inner"/>
+  <text x="112" y="392" class="block-title">取指地址</text>
+  <text x="112" y="416" class="small">pc 或控制转移目标</text>
+  <rect x="95" y="450" width="195" height="80" rx="10" class="hazard"/>
+  <text x="112" y="477" class="block-title">PC 更新控制</text>
+  <text x="112" y="501" class="small">正常 PC+4</text>
+  <text x="112" y="522" class="small">stall 时保持 PC</text>
+
+  <rect x="335" y="185" width="48" height="440" rx="8" class="pipeline-reg"/>
+  <text x="359" y="242" text-anchor="middle" class="reg-text">IF/ID</text>
+  <text x="359" y="520" text-anchor="middle" class="reg-text">valid pc instr</text>
+
+  <rect x="410" y="215" width="330" height="350" rx="16" class="stage"/>
+  <text x="575" y="249" text-anchor="middle" class="stage-title">ID</text>
+  <rect x="435" y="275" width="130" height="75" rx="10" class="stage-inner"/>
+  <text x="450" y="302" class="block-title">译码</text>
+  <text x="450" y="326" class="small">opcode/funct</text>
+  <text x="450" y="344" class="tiny">rs1/rs2/rd</text>
+  <rect x="585" y="275" width="130" height="75" rx="10" class="stage-inner"/>
+  <text x="600" y="302" class="block-title">ImmGen</text>
+  <text x="600" y="326" class="small">I/S/B/U/J 立即数</text>
+  <rect x="435" y="372" width="130" height="75" rx="10" class="stage-inner"/>
+  <text x="450" y="399" class="block-title">RF 读口</text>
+  <text x="450" y="423" class="small">rs1 / rs2</text>
+  <text x="450" y="441" class="tiny">WB 写回同周期旁路</text>
+  <rect x="585" y="372" width="130" height="75" rx="10" class="control"/>
+  <text x="600" y="399" class="block-title">Control</text>
+  <text x="600" y="423" class="small">RegWrite/Mem/ALU</text>
+  <text x="600" y="441" class="tiny">WBsel/ALUsrc/Jump</text>
+  <rect x="435" y="468" width="280" height="72" rx="10" class="hazard"/>
+  <text x="450" y="495" class="block-title">ID 级控制转移</text>
+  <text x="450" y="519" class="small">branch_cmp + JAL/JALR target，提前重定向 PC</text>
+
+  <rect x="765" y="185" width="48" height="440" rx="8" class="pipeline-reg"/>
+  <text x="789" y="242" text-anchor="middle" class="reg-text">ID/EX</text>
+  <text x="789" y="515" text-anchor="middle" class="reg-text">data imm control</text>
+
+  <rect x="840" y="215" width="280" height="350" rx="16" class="stage"/>
+  <text x="980" y="249" text-anchor="middle" class="stage-title">EX</text>
+  <rect x="865" y="275" width="230" height="75" rx="10" class="stage-inner"/>
+  <text x="880" y="302" class="block-title">前递选择 MUX</text>
+  <text x="880" y="326" class="small">EX/MEM、MEM/WB -> ALU 操作数</text>
+  <rect x="865" y="372" width="230" height="75" rx="10" class="stage-inner"/>
+  <text x="880" y="399" class="block-title">ALU</text>
+  <text x="880" y="423" class="small">算术/逻辑/移位/比较/地址计算</text>
+  <rect x="865" y="468" width="230" height="72" rx="10" class="hazard"/>
+  <text x="880" y="495" class="block-title">EX 控制兜底</text>
+  <text x="880" y="519" class="small">保留 ex_control_taken，处理流水中旧控制流</text>
+
+  <rect x="1140" y="185" width="48" height="440" rx="8" class="pipeline-reg"/>
+  <text x="1164" y="242" text-anchor="middle" class="reg-text">EX/MEM</text>
+  <text x="1164" y="508" text-anchor="middle" class="reg-text">alu store memctl</text>
+
+  <rect x="1215" y="215" width="300" height="350" rx="16" class="stage"/>
+  <text x="1365" y="249" text-anchor="middle" class="stage-title">MEM</text>
+  <rect x="1240" y="275" width="250" height="78" rx="10" class="memory"/>
+  <text x="1255" y="303" class="block-title">数据存储/外设总线</text>
+  <text x="1255" y="327" class="small">perip_addr / wen / mask / wdata</text>
+  <rect x="1240" y="374" width="250" height="75" rx="10" class="stage-inner"/>
+  <text x="1255" y="401" class="block-title">Load 数据整理</text>
+  <text x="1255" y="425" class="small">LB/LH/LW/LBU/LHU 符号或零扩展</text>
+  <rect x="1240" y="470" width="250" height="70" rx="10" class="control"/>
+  <text x="1255" y="497" class="block-title">MEM/WB 值选择</text>
+  <text x="1255" y="521" class="small">ALU/PC+4/IMM 或 load_extend</text>
+
+  <rect x="1535" y="185" width="48" height="440" rx="8" class="pipeline-reg"/>
+  <text x="1559" y="242" text-anchor="middle" class="reg-text">MEM/WB</text>
+  <text x="1559" y="506" text-anchor="middle" class="reg-text">pc rd wbvalue</text>
+
+  <rect x="1610" y="215" width="225" height="350" rx="16" class="wb"/>
+  <text x="1722" y="249" text-anchor="middle" class="stage-title">WB</text>
+  <rect x="1635" y="275" width="175" height="75" rx="10" class="stage-inner"/>
+  <text x="1650" y="302" class="block-title">寄存器写回</text>
+  <text x="1650" y="326" class="small">wen / rd / wdata</text>
+  <rect x="1635" y="372" width="175" height="75" rx="10" class="stage-inner"/>
+  <text x="1650" y="399" class="block-title">debug_wb</text>
+  <text x="1650" y="423" class="small">pc / reg / value</text>
+  <rect x="1635" y="468" width="175" height="72" rx="10" class="control"/>
+  <text x="1650" y="495" class="block-title">退休可见</text>
+  <text x="1650" y="519" class="small">过滤 NOP 调试事件</text>
+
+  <path class="arrow" d="M315 390 H335"/>
+  <path class="arrow" d="M383 390 H410"/>
+  <path class="arrow" d="M740 390 H765"/>
+  <path class="arrow" d="M813 390 H840"/>
+  <path class="arrow" d="M1120 390 H1140"/>
+  <path class="arrow" d="M1188 390 H1215"/>
+  <path class="arrow" d="M1515 390 H1535"/>
+  <path class="arrow" d="M1583 390 H1610"/>
+
+  <path class="arrow-green" d="M650 167 C790 145, 1010 145, 1160 167"/>
+  <path class="arrow-green" d="M650 167 C980 120, 1340 120, 1560 167"/>
+  <text x="900" y="137" class="small" fill="#2e9b57">控制信号随 ID/EX -> EX/MEM -> MEM/WB 前推</text>
+
+  <path class="arrow-orange" d="M575 468 C560 415, 430 355, 315 325"/>
+  <text x="360" y="312" class="small" fill="#d88a1d">ID 级 branch/JAL/JALR 重定向 PC，冲刷 IF/ID</text>
+  <path class="arrow-orange" d="M980 468 C1010 610, 470 660, 195 532"/>
+  <text x="560" y="665" class="small" fill="#d88a1d">EX 级控制兜底：ex_control_taken 优先更新 PC</text>
+
+  <path class="arrow-red-dash" d="M1490 315 C1290 105, 1010 105, 980 275"/>
+  <path class="arrow-red-dash" d="M1720 350 C1400 95, 1030 95, 980 275"/>
+  <text x="1050" y="105" class="small" fill="#c83f31">数据前递到 EX：EX/MEM、MEM/WB -> ALU src</text>
+
+  <path class="arrow-orange-dash" d="M1490 455 C1120 725, 710 705, 575 540"/>
+  <path class="arrow-orange-dash" d="M1720 455 C1230 760, 720 750, 575 540"/>
+  <text x="790" y="742" class="small" fill="#d88a1d">译码级前递/等待：用于 ID 级 branch 与 JALR 判断</text>
+
+  <path class="arrow-green-dash" d="M650 540 C700 610, 720 650, 610 704 H150 V532"/>
+  <text x="165" y="704" class="small" fill="#2e9b57">load-use 或 ID 控制依赖触发 stall：保持 PC/IFID，IDEX 注入 bubble</text>
+
+  <path class="arrow-purple" d="M1722 275 C1722 170, 500 170, 500 372"/>
+  <text x="1010" y="176" class="small" fill="#7451b8">WB 写回 RF：mem_wb_value -> rf_inst</text>
+
+  <rect x="65" y="810" width="420" height="255" rx="18" class="memory"/>
+  <text x="90" y="846" class="stage-title">IROM 指令存储器</text>
+  <rect x="95" y="875" width="360" height="76" rx="10" class="stage-inner"/>
+  <text x="115" y="905" class="block-title">student_top 外部取指</text>
+  <text x="115" y="930" class="small">pc[13:2] -> IROM.a，IROM.spo -> irom_rdata</text>
+  <rect x="95" y="974" width="360" height="60" rx="10" class="note"/>
+  <text x="115" y="1000" class="block-title">对应连接</text>
+  <text x="115" y="1024" class="small">myCPU.irom_addr(pc) / irom_rdata(instruction)</text>
+  <path class="arrow-blue" d="M192 565 V810"/>
+  <path class="arrow-blue" d="M275 810 V625 H359"/>
+
+  <rect x="545" y="810" width="1320" height="320" rx="18" class="memory"/>
+  <text x="570" y="846" class="stage-title">perip_bridge：数据存储器 + MMIO + 计时/显示</text>
+  <text x="570" y="872" class="small">MEM 级通过 perip_addr / perip_wen / perip_mask / perip_wdata / perip_rdata 访问</text>
+
+  <rect x="580" y="900" width="290" height="165" rx="12" class="stage-inner"/>
+  <text x="600" y="932" class="block-title">DRAM</text>
+  <text x="600" y="957" class="small">地址范围：0x8010_0000 - 0x8013_FFFF</text>
+  <text x="600" y="981" class="small">dram_driver + DRAM IP</text>
+  <text x="600" y="1005" class="small">支持 SB/SH/SW 与 LB/LH/LW/LBU/LHU</text>
+
+  <rect x="910" y="900" width="285" height="165" rx="12" class="stage-inner"/>
+  <text x="930" y="932" class="block-title">输入 MMIO</text>
+  <text x="930" y="957" class="small">SW0/SW1：0x8020_0000 / 0004</text>
+  <text x="930" y="981" class="small">KEY：0x8020_0010</text>
+  <text x="930" y="1005" class="small">50MHz 域进入 CPU 前两级同步</text>
+
+  <rect x="1235" y="900" width="285" height="165" rx="12" class="stage-inner"/>
+  <text x="1255" y="932" class="block-title">输出 MMIO</text>
+  <text x="1255" y="957" class="small">SEG：0x8020_0020</text>
+  <text x="1255" y="981" class="small">LED：0x8020_0040</text>
+  <text x="1255" y="1005" class="small">display_seg 驱动数码管段码</text>
+  <text x="1255" y="1029" class="small">回 50MHz 域前两级同步</text>
+
+  <rect x="1560" y="900" width="270" height="165" rx="12" class="clock"/>
+  <text x="1580" y="932" class="block-title">50MHz 计时器</text>
+  <text x="1580" y="957" class="small">CNT：0x8020_0050</text>
+  <text x="1580" y="981" class="small">49,999 周期 = 1ms</text>
+  <text x="1580" y="1005" class="small">CPU 控制启停，Gray code 回传</text>
+
+  <path class="arrow-blue" d="M1365 565 V810"/>
+  <path class="arrow-blue" d="M1210 900 C1180 835, 1370 835, 1365 565"/>
+  <text x="1392" y="782" class="small" fill="#2f6fb8">MEM 级数据访问</text>
+
+  <rect x="545" y="1080" width="560" height="35" rx="8" class="note"/>
+  <text x="565" y="1103" class="small">当前优化点：branch/JALR 在 ID 级尽早处理，减少控制冒险冲刷周期。</text>
+  <rect x="1130" y="1080" width="735" height="35" rx="8" class="note"/>
+  <text x="1150" y="1103" class="small">当前约束点：load-use 仍需至少 1 个 bubble；外设/计时域保持 50MHz，CPU 域保持 80MHz。</text>
+
+  <rect x="60" y="1135" width="1780" height="40" rx="10" fill="#f7f8fa" stroke="#c8d0da"/>
+  <text x="80" y="1160" class="tiny">图例：黑色实线=主数据通路，绿色=控制信号，紫色=写回，红色虚线=EX 前递，橙色虚线=ID 控制前递/等待，蓝色=存储器/外设访问。</text>
+</svg>

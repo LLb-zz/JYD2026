@@ -1,42 +1,40 @@
-# MiniRV RouteAB 180MHz
+# MiniRV Stable Board Release
 
-MiniRV 六级流水线 Route A+B 优化版，已切换为 180MHz CPU 时钟。目录结构参考数字孪生平台模板工程：
+本仓库主分支改为实际上板效果更好的 `MiniRV95MHz_20260425` 稳定版。之前的 Route A+B 180MHz 提频版已经保留在远端分支 `routeab-180mhz`，可作为后续时序优化参考。
 
 ```text
 MiniRV_RouteAB_180MHz_GitHub/
-├─ coe/                         # src0/src1/src2 初始化文件
-├─ MiniRV_RouteAB_180MHz/        # Vivado 工程
+├─ coe/                         # src0/src1/src2 测试初始化文件
+├─ MiniRV95MHz_20260425/         # 当前推荐上板 Vivado 工程
 │  ├─ MiniRV.xpr
 │  ├─ MiniRV.srcs/
-│  ├─ generated_bits/            # 已生成的 180MHz bit/timing/util
-│  ├─ codex_generate_bits_src012.tcl
-│  ├─ codex_prepare_testcase.tcl
-│  └─ RouteAB_180MHz试跑报告_20260429.md
+│  ├─ generated_bits/            # 已验证 bit/timing
+│  └─ *.tcl                      # 常用综合、实现、仿真脚本
+├─ 工程使用说明与测试切换流程.md
+├─ 整理说明.md
 ├─ FunctionPin-V2.1.pdf
 └─ xc7k325t-V2.1.pdf
 ```
 
-## 当前结果
+## 当前推荐
 
-| 用例 | 频率 | WNS |
-| --- | ---: | ---: |
-| src0 | 180MHz | 0.431ns |
-| src1 | 180MHz | 0.332ns |
-| src2 | 180MHz | 0.154ns |
-
-最终 bitstream 位于：
+直接打开：
 
 ```text
-MiniRV_RouteAB_180MHz/generated_bits/
+MiniRV95MHz_20260425/MiniRV.xpr
 ```
 
-## 重新生成三套 bit
+推荐优先使用 `MiniRV95MHz_20260425/generated_bits/` 下的三套测试 bit：
 
-在 PowerShell 中执行：
+| 用例 | bit 文件 | WNS |
+| --- | --- | ---: |
+| src0 | `miniRV_SoC_freq95_noperf_nojalrcache_src0_20260425_1258.bit` | 0.708ns |
+| src1 | `miniRV_SoC_freq95_noperf_nojalrcache_src1_20260425_1321.bit` | 0.606ns |
+| src2 | `miniRV_SoC_freq95_noperf_nojalrcache_src2_20260425_1344.bit` | 0.273ns |
 
-```powershell
-cd D:\FPGA\MiniRV_RouteAB_180MHz_GitHub\MiniRV_RouteAB_180MHz
-& 'D:\Xilinx\2025.2\Vivado\bin\vivado.bat' -mode batch -source .\codex_generate_bits_src012.tcl
-```
+## 分支说明
 
-脚本会依次切换 `coe/src0`、`coe/src1`、`coe/src2`，转换为 `irom_init.mem` / `dram_init.mem`，然后生成对应 bit 和 timing/util 报告。
+- `main`：稳定上板版，来自 `D:\FPGA\MiniRV--20260425\MiniRV工程整理_20260425`。
+- `routeab-180mhz`：Route A+B 180MHz 试验版，三套测试 timing 通过，但板上效果弱于稳定版。
+
+如需重新生成 bit，可参考 `工程使用说明与测试切换流程.md`，先切换 `coe/src0`、`coe/src1` 或 `coe/src2`，再运行 Vivado 实现脚本。
