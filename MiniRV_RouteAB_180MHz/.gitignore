@@ -1,0 +1,25 @@
+# Vivado generated files
+.Xil/
+*.log
+*.jou
+*.bak
+*.cache/
+*.gen/
+*.hw/
+*.sim/
+*.runs/
+*.ip_user_files/
+
+# Keep sources
+!MiniRV.srcs/
+!MiniRV.srcs/sources_1/
+!MiniRV.srcs/constrs_1/
+
+# Generated bits (large files, use Git LFS if needed)
+# generated_bits/
+
+# System files
+*.dmp
+*.err.log
+dfx_runtime.txt
+retry_open_fs.log

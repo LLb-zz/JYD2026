@@ -35,6 +35,10 @@ module student_top#(
     logic [31:0] perip_rdata;
     logic perip_wen;
     logic [1:0] perip_mask;
+    logic [31:0] perip_req_addr;
+    logic [31:0] perip_req_wdata;
+    logic perip_req_wen;
+    logic [1:0] perip_req_mask;
 
     logic [31:0] perf_cycle;
     logic [31:0] perf_instret;
@@ -105,6 +109,10 @@ module student_top#(
         .perip_wen(perip_wen),
         .perip_mask(perip_mask),
         .perip_wdata(perip_wdata),
+        .perip_req_addr(perip_req_addr),
+        .perip_req_wen(perip_req_wen),
+        .perip_req_mask(perip_req_mask),
+        .perip_req_wdata(perip_req_wdata),
         .perip_rdata(perip_rdata)
     );
 
@@ -123,6 +131,10 @@ module student_top#(
         .perip_wdata(perip_wdata),
         .perip_wen(perip_wen),
         .perip_mask(perip_mask),
+        .perip_req_addr(perip_req_addr),
+        .perip_req_wdata(perip_req_wdata),
+        .perip_req_wen(perip_req_wen),
+        .perip_req_mask(perip_req_mask),
         .perip_rdata(perip_rdata),
         .perf_cycle(perf_cycle),
         .perf_instret(perf_instret),

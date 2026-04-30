@@ -17,6 +17,10 @@ module myCPU #(
     output logic         perip_wen,
     output logic [ 1:0]  perip_mask,
     output logic [31:0]  perip_wdata,
+    output logic [31:0]  perip_req_addr,
+    output logic         perip_req_wen,
+    output logic [ 1:0]  perip_req_mask,
+    output logic [31:0]  perip_req_wdata,
     input  logic [31:0]  perip_rdata
 );
     logic [31:0] perf_cycle_unused;
@@ -52,6 +56,10 @@ module myCPU #(
         .perip_wen(perip_wen),
         .perip_mask(perip_mask),
         .perip_wdata(perip_wdata),
+        .perip_req_addr(perip_req_addr),
+        .perip_req_wen(perip_req_wen),
+        .perip_req_mask(perip_req_mask),
+        .perip_req_wdata(perip_req_wdata),
         .perip_rdata(perip_rdata),
         .perf_cycle(perf_cycle_unused),
         .perf_instret(perf_instret_unused),

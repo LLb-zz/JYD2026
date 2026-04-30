@@ -14,7 +14,7 @@ set ::codex_prepare_no_autorun 1
 source [file join $project_dir "codex_prepare_testcase.tcl"]
 unset ::codex_prepare_no_autorun
 
-proc run_one_case {case_name out_dir timestamp} {
+proc run_one_case {case_name out_dir timestamp freq_tag} {
     puts "CODEX_CASE_BEGIN=$case_name"
 
     prepare_testcase $case_name
@@ -58,7 +58,7 @@ proc run_one_case {case_name out_dir timestamp} {
 }
 
 foreach case_name {src0 src1 src2} {
-    if {[catch {run_one_case $case_name $out_dir $timestamp} err]} {
+    if {[catch {run_one_case $case_name $out_dir $timestamp $freq_tag} err]} {
         puts "CODEX_CASE_FAILED=$case_name:$err"
         close_project
         error $err

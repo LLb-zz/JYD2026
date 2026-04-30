@@ -35,6 +35,10 @@ module myCPU_core #(
     output logic         perip_wen,
     output logic [ 1:0]  perip_mask,
     output logic [31:0]  perip_wdata,
+    output logic [31:0]  perip_req_addr,
+    output logic         perip_req_wen,
+    output logic [ 1:0]  perip_req_mask,
+    output logic [31:0]  perip_req_wdata,
     input  logic [31:0]  perip_rdata,
 
     output logic [31:0]  perf_cycle,
@@ -421,6 +425,7 @@ module myCPU_core #(
     logic        id_ctrl_rs1_wait;
     logic        id_ctrl_rs2_wait;
     logic        id_ctrl_wait;
+    logic        id_control_dep;
     (* max_fanout = 32 *) logic        pipeline_stall;
     (* max_fanout = 32 *) logic        pc_if_stall;
     (* max_fanout = 32 *) logic        id_ex_bubble;
@@ -612,26 +617,39 @@ module myCPU_core #(
                 (id_uses_rs1 && (ex_mem_rd_addr == id_rs1_addr)) ||
                 (id_uses_rs2 && (ex_mem_rd_addr == id_rs2_addr))
             )
-        ) ||
-        (
-            mem2_valid && mem2_mem_read && (mem2_rd_addr != 5'd0) &&
-            (
-                (id_uses_rs1 && (mem2_rd_addr == id_rs1_addr)) ||
-                (id_uses_rs2 && (mem2_rd_addr == id_rs2_addr))
-            )
         );
 
     assign id_jal_resolve    = if_id_valid && (id_jump_type == JMP_JAL);
     assign id_branch_resolve = 1'b0;
     assign id_jalr_resolve   = 1'b0;
     assign id_jal_taken      = id_jal_resolve;
+    assign id_control_dep    = (id_branch_type != BR_NONE) || (id_jump_type == JMP_JALR);
 
-    assign id_rs1_value = id_rs1_data;
-    assign id_rs2_value = id_rs2_data;
+    always_comb begin
+        id_rs1_value = id_rs1_data;
 
-    // Keep late WB data out of the ID/EX capture and EX redirect timing cones.
+        if (if_id_valid && id_uses_rs1 &&
+            wb_write_enable && (mem_wb_rd_addr != 5'd0) &&
+            (mem_wb_rd_addr == id_rs1_addr)) begin
+            id_rs1_value = mem_wb_value;
+        end
+    end
+
+    always_comb begin
+        id_rs2_value = id_rs2_data;
+
+        if (if_id_valid && id_uses_rs2 &&
+            wb_write_enable && (mem_wb_rd_addr != 5'd0) &&
+            (mem_wb_rd_addr == id_rs2_addr)) begin
+            id_rs2_value = mem_wb_value;
+        end
+    end
+
+    // Keep late results out of branch/JALR operands. Normal ALU/store/load users
+    // can use the MEM2/WB forwarding path below instead of stalling here.
     assign late_result_hazard =
         if_id_valid &&
+        id_control_dep &&
         (
             (
                 mem2_valid && mem2_reg_write && (mem2_rd_addr != 5'd0) &&
@@ -702,6 +720,10 @@ module myCPU_core #(
                      (ex_mem_rd_addr != 5'd0) && (ex_mem_rd_addr == id_rs1_addr)) begin
                 id_fwd_rs1_sel_next = FWD_MEM2;
             end
+            else if (mem2_valid && mem2_reg_write &&
+                     (mem2_rd_addr != 5'd0) && (mem2_rd_addr == id_rs1_addr)) begin
+                id_fwd_rs1_sel_next = FWD_MEMWB;
+            end
         end
     end
 
@@ -716,6 +738,10 @@ module myCPU_core #(
             else if (ex_mem_valid && ex_mem_reg_write && !ex_mem_mem_read &&
                      (ex_mem_rd_addr != 5'd0) && (ex_mem_rd_addr == id_rs2_addr)) begin
                 id_fwd_rs2_sel_next = FWD_MEM2;
+            end
+            else if (mem2_valid && mem2_reg_write &&
+                     (mem2_rd_addr != 5'd0) && (mem2_rd_addr == id_rs2_addr)) begin
+                id_fwd_rs2_sel_next = FWD_MEMWB;
             end
         end
     end
@@ -820,12 +846,14 @@ module myCPU_core #(
         unique case (id_ex_fwd_rs1_sel)
             FWD_EXMEM: ex_rs1_value = ex_mem_forward_value;
             FWD_MEM2:  ex_rs1_value = mem2_forward_value;
+            FWD_MEMWB: ex_rs1_value = mem_wb_value;
             default:   ex_rs1_value = id_ex_rs1_data;
         endcase
 
         unique case (id_ex_fwd_rs2_sel)
             FWD_EXMEM: ex_rs2_value = ex_mem_forward_value;
             FWD_MEM2:  ex_rs2_value = mem2_forward_value;
+            FWD_MEMWB: ex_rs2_value = mem_wb_value;
             default:   ex_rs2_value = id_ex_rs2_data;
         endcase
     end
@@ -863,6 +891,11 @@ module myCPU_core #(
     assign perip_wen   = ex_mem_valid && ex_mem_mem_write;
     assign perip_mask  = ex_mem_valid ? decode_mask(ex_mem_funct3) : 2'b10;
     assign perip_wdata = mem1_store_data;
+
+    assign perip_req_addr  = ex_alu_result;
+    assign perip_req_wen   = id_ex_valid && id_ex_mem_write;
+    assign perip_req_mask  = id_ex_valid ? decode_mask(id_ex_funct3) : 2'b10;
+    assign perip_req_wdata = ex_store_data;
 
     // MEM1 发请求，MEM2 使用外设桥/同步 DRAM 在下一拍返回的数据。
     // perip_bridge/dram_driver return low-aligned data; MEM2 performs sign/zero extension.

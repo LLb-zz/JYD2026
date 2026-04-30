@@ -16,6 +16,9 @@ module tb_miniRV_mem;
     logic [63:0] virtual_sw;
     logic [31:0] virtual_led;
     logic [39:0] virtual_seg;
+    longint unsigned run_ns;
+    bit trace_instr;
+    bit got_run_ns;
 
     initial begin
         cpu_clk = 1'b0;
@@ -27,22 +30,44 @@ module tb_miniRV_mem;
         rst         = 1'b1;
         virtual_key = '0;
         virtual_sw  = '0;
+        run_ns      = 5000;
+        trace_instr = 1'b0;
+
+        got_run_ns = $value$plusargs("RUN_NS=%d", run_ns);
+        trace_instr = $test$plusargs("TRACE_INSTR");
 
         #100;
         rst = 1'b0;
 
-        #5000;
+        #run_ns;
+        $display("[%0t] timeout pc=%h virtual_led=%h virtual_seg=%h seg_wdata=%h",
+                 $time,
+                 tb_cpu.Core_cpu.core_inst.pc_reg,
+                 virtual_led,
+                 virtual_seg,
+                 tb_cpu.bridge_inst.seg_wdata);
         $finish;
     end
 
     always_ff @(posedge cpu_clk) begin
-        if (!rst && tb_cpu.Core_cpu.core_inst.debug_wb_have_inst) begin
+        if (!rst && trace_instr && tb_cpu.Core_cpu.core_inst.debug_wb_have_inst) begin
             $display("[%0t] pc=%h wb_en=%b rd=%0d wb=%h",
                      $time,
                      tb_cpu.Core_cpu.core_inst.debug_wb_pc,
                      tb_cpu.Core_cpu.core_inst.debug_wb_ena,
                      tb_cpu.Core_cpu.core_inst.debug_wb_reg,
                      tb_cpu.Core_cpu.core_inst.debug_wb_value);
+        end
+    end
+
+    always_ff @(posedge cpu_clk) begin
+        if (!rst && tb_cpu.bridge_inst.perip_wen &&
+            (tb_cpu.bridge_inst.perip_addr[31:16] == 16'h8020)) begin
+            $display("[%0t] mmio_wr addr=%h data=%h pc=%h",
+                     $time,
+                     tb_cpu.bridge_inst.perip_addr,
+                     tb_cpu.bridge_inst.perip_wdata,
+                     tb_cpu.Core_cpu.core_inst.debug_wb_pc);
         end
     end
 

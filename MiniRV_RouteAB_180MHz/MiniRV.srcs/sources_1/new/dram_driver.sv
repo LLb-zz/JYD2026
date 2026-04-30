@@ -13,8 +13,11 @@ module dram_driver #(
     input  logic         dram_wen,
     output logic [31:0]  perip_rdata
 );
-    logic [15:0] dram_addr;
-    logic [ 1:0] offset;
+    (* max_fanout = 16 *) logic [15:0] req_addr_q;
+    logic [ 1:0] req_offset_q;
+    logic [ 1:0] req_mask_q;
+    logic [31:0] req_wdata_q;
+    logic        req_wen_q;
     logic [ 1:0] offset_q;
     logic [ 1:0] mask_q;
     logic [31:0] read_word_q;
@@ -23,9 +26,6 @@ module dram_driver #(
     (* ram_style = "block" *) logic [31:0] ram [0:65535];
 
     integer init_idx;
-
-    assign dram_addr = perip_addr[17:2];
-    assign offset    = perip_addr[1:0];
 
     // 先整体清零，再加载测试数据。mem 文件可以只写有效前缀，未写到的位置保持 0。
     initial begin
@@ -37,34 +37,41 @@ module dram_driver #(
     end
 
     always_ff @(posedge clk) begin
-        // 同步读：MEM1 给出地址，MEM2 取得上一拍读出的 32 位字。
-        read_word_q <= ram[dram_addr];
-        offset_q    <= offset;
-        mask_q      <= perip_mask;
+        req_addr_q   <= perip_addr[17:2];
+        req_offset_q <= perip_addr[1:0];
+        req_mask_q   <= perip_mask;
+        req_wdata_q  <= perip_wdata;
+        req_wen_q    <= dram_wen;
 
-        if (dram_wen) begin
-            unique case (perip_mask)
+        // The BRAM address pins are driven by this local request register.
+        // CPU sends the request one cycle early, so the load latency is unchanged.
+        read_word_q <= ram[req_addr_q];
+        offset_q    <= req_offset_q;
+        mask_q      <= req_mask_q;
+
+        if (req_wen_q) begin
+            unique case (req_mask_q)
                 2'b10: begin
-                    ram[dram_addr] <= perip_wdata;
+                    ram[req_addr_q] <= req_wdata_q;
                 end
                 2'b01: begin
-                    if (offset[1]) begin
-                        ram[dram_addr][31:16] <= perip_wdata[15:0];
+                    if (req_offset_q[1]) begin
+                        ram[req_addr_q][31:16] <= req_wdata_q[15:0];
                     end
                     else begin
-                        ram[dram_addr][15:0] <= perip_wdata[15:0];
+                        ram[req_addr_q][15:0] <= req_wdata_q[15:0];
                     end
                 end
                 2'b00: begin
-                    unique case (offset)
-                        2'b00: ram[dram_addr][ 7: 0] <= perip_wdata[7:0];
-                        2'b01: ram[dram_addr][15: 8] <= perip_wdata[7:0];
-                        2'b10: ram[dram_addr][23:16] <= perip_wdata[7:0];
-                        default: ram[dram_addr][31:24] <= perip_wdata[7:0];
+                    unique case (req_offset_q)
+                        2'b00: ram[req_addr_q][ 7: 0] <= req_wdata_q[7:0];
+                        2'b01: ram[req_addr_q][15: 8] <= req_wdata_q[7:0];
+                        2'b10: ram[req_addr_q][23:16] <= req_wdata_q[7:0];
+                        default: ram[req_addr_q][31:24] <= req_wdata_q[7:0];
                     endcase
                 end
                 default: begin
-                    ram[dram_addr] <= perip_wdata;
+                    ram[req_addr_q] <= req_wdata_q;
                 end
             endcase
         end

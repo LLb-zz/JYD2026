@@ -12,6 +12,10 @@ module perip_bridge(
     input  logic [31:0]  perip_wdata,
     input  logic         perip_wen,
     input  logic [1:0]   perip_mask,
+    input  logic [31:0]  perip_req_addr,
+    input  logic [31:0]  perip_req_wdata,
+    input  logic         perip_req_wen,
+    input  logic [1:0]   perip_req_mask,
     output logic [31:0]  perip_rdata,
     input  logic [31:0]  perf_cycle,
     input  logic [31:0]  perf_instret,
@@ -31,6 +35,7 @@ module perip_bridge(
 );
     localparam logic [31:0] DRAM_ADDR_START = 32'h8010_0000;
     localparam logic [31:0] DRAM_ADDR_END   = 32'h8013_FFFF;
+    localparam logic [13:0] DRAM_ADDR_TAG   = DRAM_ADDR_START[31:18];
     localparam logic [31:0] SW0_ADDR        = 32'h8020_0000;
     localparam logic [31:0] SW1_ADDR        = 32'h8020_0004;
     localparam logic [31:0] KEY_ADDR        = 32'h8020_0010;
@@ -63,6 +68,7 @@ module perip_bridge(
     logic [39:0] seg_output;
 
     logic access_dram;
+    logic access_dram_early;
     logic        req_wen_q;
     logic        req_access_dram_q;
     logic        req_sw0_q;
@@ -93,7 +99,8 @@ module perip_bridge(
         end
     endfunction
 
-    assign access_dram = (perip_addr >= DRAM_ADDR_START) && (perip_addr <= DRAM_ADDR_END);
+    assign access_dram = (perip_addr[31:18] == DRAM_ADDR_TAG);
+    assign access_dram_early = (perip_req_addr[31:18] == DRAM_ADDR_TAG);
 
     // 请求译码寄存化：CPU 在 MEM1 发出的地址只在这里比较一次，
     // 下一拍 MEM2 直接用 one-hot 选择读数据，降低地址位高扇出。
@@ -273,10 +280,10 @@ module perip_bridge(
         .INIT_FILE("dram_init.mem")
     ) dram_driver_inst (
         .clk(clk),
-        .perip_addr(perip_addr[17:0]),
-        .perip_wdata(perip_wdata),
-        .perip_mask(perip_mask),
-        .dram_wen(perip_wen && access_dram),
+        .perip_addr(perip_req_addr[17:0]),
+        .perip_wdata(perip_req_wdata),
+        .perip_mask(perip_req_mask),
+        .dram_wen(perip_req_wen && access_dram_early),
         .perip_rdata(dram_rdata)
     );
 
