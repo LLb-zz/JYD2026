@@ -1,30 +1,42 @@
 # MiniRV RouteAB 180MHz
 
-MiniRV 六级流水线 Route A+B 优化版，已切换为 180MHz CPU 时钟。目录结构参考数字孪生平台模板工程：
+这是 MiniRV 的 180MHz RouteAB 结构优化版。仓库按数字孪生平台模板工程习惯保留必要文件：Vivado 工程、源码/约束/IP 配置、三套测试 COE、生成 bit 与时序报告、板卡资料。
+
+`main` 分支保留 95MHz 上板稳定版；`routeab-180mhz` 分支为当前 180MHz RouteAB 可用版。
+
+## 目录结构
 
 ```text
 MiniRV_RouteAB_180MHz_GitHub/
-├─ coe/                         # src0/src1/src2 初始化文件
-├─ MiniRV_RouteAB_180MHz/        # Vivado 工程
+├─ coe/
+│  ├─ src0/
+│  ├─ src1/
+│  └─ src2/
+├─ MiniRV_RouteAB_180MHz/
 │  ├─ MiniRV.xpr
 │  ├─ MiniRV.srcs/
-│  ├─ generated_bits/            # 已生成的 180MHz bit/timing/util
-│  ├─ codex_generate_bits_src012.tcl
+│  │  ├─ constrs_1/
+│  │  ├─ sim_1/
+│  │  └─ sources_1/
+│  ├─ generated_bits/
 │  ├─ codex_prepare_testcase.tcl
-│  └─ RouteAB_180MHz试跑报告_20260429.md
+│  ├─ codex_generate_bits_src012.tcl
+│  └─ RouteAB_180MHz_struct_opt_report_20260430.md
 ├─ FunctionPin-V2.1.pdf
 └─ xc7k325t-V2.1.pdf
 ```
 
-## 当前结果
+## 当前 180MHz 结果
 
-| 用例 | 频率 | WNS |
-| --- | ---: | ---: |
-| src0 | 180MHz | 0.431ns |
-| src1 | 180MHz | 0.332ns |
-| src2 | 180MHz | 0.154ns |
+优化后保留三套 180MHz bit：
 
-最终 bitstream 位于：
+| 用例 | bit 时间戳 | WNS | TNS |
+| --- | --- | ---: | ---: |
+| src0 | 20260430_1034 | 0.287ns | 0.000ns |
+| src1 | 20260430_1034 | 0.261ns | 0.000ns |
+| src2 | 20260430_1034 | 0.413ns | 0.000ns |
+
+bit 与报告位置：
 
 ```text
 MiniRV_RouteAB_180MHz/generated_bits/
@@ -39,4 +51,8 @@ cd D:\FPGA\MiniRV_RouteAB_180MHz_GitHub\MiniRV_RouteAB_180MHz
 & 'D:\Xilinx\2025.2\Vivado\bin\vivado.bat' -mode batch -source .\codex_generate_bits_src012.tcl
 ```
 
-脚本会依次切换 `coe/src0`、`coe/src1`、`coe/src2`，转换为 `irom_init.mem` / `dram_init.mem`，然后生成对应 bit 和 timing/util 报告。
+脚本会依次切换 `../coe/src0`、`../coe/src1`、`../coe/src2`，生成 `irom_init.mem` / `dram_init.mem`，并输出对应 bit、timing、util 报告。
+
+## 说明
+
+这版主要优化了 DRAM 地址长布线，并减少六级流水中过度保守的普通数据相关 stall。src0 上板现象已按用户反馈确认为可用；95MHz 稳定版仍保留在 `main` 分支作为对照。
